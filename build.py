@@ -96,10 +96,11 @@ themes = [
     ("Halloween Movies", lambda e: re.match(r"halloween\b[^(]*\((19|20)\d\d\)", name_of(e))),
     ("Guest Hosts", lambda e: re.search(r"\bwsg\b", name_of(e)) or (re.search(r"\bwith\b", name_of(e)) and re.search(r"\bfrom\b", name_of(e)))),
 ]
+special = [match for _, match in themes]
 for line in MONTHS.splitlines():
     name, month = line.split("|")
-    themes.append((name, lambda e, m=month: when(e).strftime("%Y-%m") == m))
-
+    themes.append((name, lambda e, m=month: when(e).strftime("%Y-%m") == m and not any(s(e) for s in special)))
+    
 links = ""
 for name, match in themes:
     es = [e for e in eps if match(e)]
