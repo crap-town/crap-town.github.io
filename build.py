@@ -47,3 +47,57 @@ page("about", "About", f'<h1>About the show</h1><p class="notes">{html.escape(ch
 (OUT / "style.css").write_text(pathlib.Path("style.css").read_text())
 (OUT / "CNAME").write_text("crap.town\n")
 print(len(eps), "episodes built")
+# sticky player
+JS = r'''
+const bar = document.createElement("div");
+bar.hidden = true;
+bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:9;background:#12001f;color:#f4ff3a;padding:.5rem 1rem;border-top:3px solid #f4ff3a";
+const label = document.createElement("div");
+const au = document.createElement("audio");
+au.controls = true;
+au.style.width = "100%";
+bar.append(label, au);
+document.body.append(bar);
+
+document.addEventListener("play", e => {
+  if (e.target === au) return;
+  e.target.pause();
+  label.textContent = e.target.closest("article").querySelector("h1").textContent;
+  au.src = e.target.src;
+  bar.hidden = false;
+  document.body.style.paddingBottom = "7rem";
+  au.play();
+}, true);
+
+async function show(url) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw 0;
+    const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+    document.querySelector("main").innerHTML = doc.querySelector("main").innerHTML;
+    document.title = doc.title;
+    scrollTo(0, 0);
+  } catch (err) { location.href = url; }
+}
+
+document.addEventListener("click", e => {
+  const a = e.target.closest("a");
+  if (!a || !au.src || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (a.protocol === "mailto:") return;
+  if (a.origin !== location.origin) { a.target = "_blank"; return; }
+  if (a.hash) return;
+  e.preventDefault();
+  history.pushState(null, "", a.href);
+  show(a.href);
+});
+addEventListener("popstate", () => show(location.href));
+
+document.addEventListener("input", e => {
+  if (e.target.type !== "search") return;
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll("li[data-t]").forEach(l => l.hidden = !l.dataset.t.includes(q));
+});
+'''
+(OUT / "player.js").write_text(JS, encoding="utf-8")
+for f in OUT.rglob("index.html"):
+    f.write_text(f.read_text(encoding="utf-8") + '<script src="/player.js"></script>', encoding="utf-8")
