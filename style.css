@@ -49,3 +49,8 @@ header::after,footer::before{background-size:calc(100% / 20) 48px}
 
 /* bigger dots */
 body{background:var(--paper) radial-gradient(var(--pink) 3px,transparent 5px) 0 0/18px 18px}
+
+/* bigger cards, three across */
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid a{font-size:1.05rem;overflow-wrap:break-word}
+@media (max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.grid a{font-size:.9rem}}
