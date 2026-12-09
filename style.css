@@ -1,0 +1,14 @@
+:root{--lake:#10343c;--deep:#0a252c;--foam:#eef7f2;--slime:#b6e34b;--tape:#ff8a3d}
+body{margin:0;background:var(--lake);color:var(--foam);font:1.1rem/1.6 "Atkinson Hyperlegible",sans-serif}
+header,main,footer{max-width:62rem;margin:auto;padding:1.25rem}
+header{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between}
+nav{display:flex;gap:1.25rem}a{color:var(--slime)}
+.logo,h1,h2{font-family:Bungee,sans-serif;line-height:1.15}.logo{color:var(--tape);text-decoration:none;font-size:1.4rem}
+h1{font-size:1.7rem}h1 a{color:var(--foam);text-decoration:none}
+.hero{display:flex;flex-wrap:wrap;gap:1.5rem;background:var(--deep);padding:1.25rem;border-bottom:8px solid var(--tape)}
+.hero img{width:min(100%,18rem);height:auto}.hero div{flex:1 1 18rem}audio{width:100%}
+.grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:1.25rem}
+.grid img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;margin-bottom:.4rem}
+.grid a{color:var(--foam);text-decoration:none;font-size:.95rem}
+.notes{max-width:44rem;overflow-wrap:anywhere}
+input{width:100%;box-sizing:border-box;padding:.7rem;font:inherit}

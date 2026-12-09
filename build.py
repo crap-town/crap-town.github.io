@@ -1,0 +1,49 @@
+import re, html, sys, pathlib, unicodedata, urllib.request, xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
+
+FEED = "https://anchor.fm/s/6a3be8bc/podcast/rss"
+IT = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
+OUT = pathlib.Path("public")
+
+def slug(t):
+    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode() if t.isascii() else t.replace("–", "-").replace("—", "-")
+    t = re.sub(r"['’.]", "", t.lower())
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+
+def page(path, title, body):
+    nav = '<header><a class="logo" href="/">Dewey Pod-Monster</a><nav><a href="/episodes/">All episodes</a><a href="/about/">About</a><a href="https://patreon.com/deweypodmonster">Patreon</a></nav></header>'
+    foot = '<footer><a href="https://www.youtube.com/@deweypodmonster">YouTube</a> <a href="https://www.instagram.com/deweypodmonster/">Instagram</a> <a href="https://www.facebook.com/deweypodmonster">Facebook</a> <a href="mailto:deweypodmonster@gmail.com">Suggest a movie</a><p>Proud members of the <a href="https://yourunpodcast.com">YouRun Podcast Network</a></p></footer>'
+    f = OUT / path / "index.html"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bungee&display=swap"><link rel="stylesheet" href="/style.css">{nav}<main>{body}</main>{foot}', encoding="utf-8")
+
+def player(e, tag):
+    return f'<article class="hero"><img src="{e["img"]}" alt="" width="300" height="300"><div><{tag}><a href="/{e["slug"]}/">{e["title"]}</a></{tag}><p>{e["date"]}, {e["length"]}</p><audio controls preload="none" src="{e["audio"]}"></audio></div></article>'
+
+def card(e):
+    return f'<li data-t="{e["title"].lower()}"><a href="/{e["slug"]}/"><img src="{e["img"]}" alt="" loading="lazy" width="300" height="300">{e["title"]}</a></li>'
+
+src = sys.argv[1] if len(sys.argv) > 1 else FEED
+data = pathlib.Path(src).read_bytes() if len(sys.argv) > 1 else urllib.request.urlopen(urllib.request.Request(src, headers={"User-Agent": "dpm-site"}), timeout=60).read()
+ch = ET.fromstring(data).find("channel")
+eps = []
+for i in ch.findall("item"):
+    title = i.findtext("title").strip()
+    img = i.find(IT + "image")
+    if img is None: img = ch.find(IT + "image")
+    notes = i.findtext("description") or ""
+    notes = re.sub(r"<p><strong>In this episode, we discuss(We Also Talked About)?</strong></p>\s*$", "", notes.strip())
+    eps.append(dict(title=html.escape(title), slug=slug(title), notes=notes,
+        img=html.escape(img.get("href")), audio=html.escape(i.find("enclosure").get("url")),
+        length=i.findtext(IT + "duration") or "",
+        date=parsedate_to_datetime(i.findtext("pubDate")).strftime("%B %-d, %Y")))
+if not eps: sys.exit("No episodes found; keeping the old site")
+
+for e in eps:
+    page(e["slug"], html.unescape(e["title"]), player(e, "h1") + f'<section class="notes">{e["notes"]}</section>')
+page("", "Dewey Pod-Monster", player(eps[0], "h1") + '<h2>Recent episodes</h2><ul class="grid">' + "".join(map(card, eps[1:13])) + '</ul><p><a href="/episodes/">See every episode</a></p>')
+page("episodes", "All episodes", '<h1>All episodes</h1><input type="search" placeholder="Search by movie" aria-label="Search episodes"><ul class="grid">' + "".join(map(card, eps)) + '</ul><script>document.querySelector("input").oninput=e=>document.querySelectorAll("li[data-t]").forEach(l=>l.hidden=!l.dataset.t.includes(e.target.value.toLowerCase()))</script>')
+page("about", "About", f'<h1>About the show</h1><p class="notes">{html.escape(ch.findtext("description"))}</p>')
+(OUT / "style.css").write_text(pathlib.Path("style.css").read_text())
+(OUT / "CNAME").write_text("crap.town\n")
+print(len(eps), "episodes built")
