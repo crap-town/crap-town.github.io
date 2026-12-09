@@ -9,11 +9,6 @@ permissions:
   pages: write
   id-token: write
 jobs:
-      - name: Wait for artifact
-        run: sleep 10
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
   deploy:
     runs-on: ubuntu-latest
     environment: github-pages
@@ -23,4 +18,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
-      - uses: actions/deploy-pages@v4
+      - name: Wait for artifact
+        run: sleep 10
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
