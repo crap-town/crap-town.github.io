@@ -54,3 +54,8 @@ body{background:var(--paper) radial-gradient(var(--pink) 2px,transparent 5px) 0 
 .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .grid a{font-size:1.05rem;overflow-wrap:break-word}
 @media (max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.grid a{font-size:.9rem}}
+
+/* cutout links */
+footer a,main>p:not(.notes) a{display:inline-block;background:var(--white);color:var(--ink);border:2px solid var(--ink);padding:.1rem .7rem;margin:.3rem .5rem .3rem 0;font-weight:700;text-decoration:none;transform:rotate(1.5deg)}
+footer a:nth-of-type(even){transform:rotate(-2deg)}
+footer a:hover,main>p:not(.notes) a:hover{background:var(--pink);color:var(--ink)}
