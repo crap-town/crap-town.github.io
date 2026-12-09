@@ -11,7 +11,7 @@ def slug(t):
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
 
 def page(path, title, body):
-    nav = '<header><a class="logo" href="/">Dewey Pod-Monster</a><nav><a href="/episodes/">All episodes</a><a href="/about/">About</a><a href="https://patreon.com/deweypodmonster">Patreon</a></nav></header>'
+    nav = '<header><a class="logo" href="/">Dewey Pod-Monster</a><nav><a href="/episodes/">All episodes</a><a href="/about/">About</a><a href="https://patreon.com/deweypodmonster">Patreon</a><a href="/themes/">Themes</a></nav></header>'
     foot = '<footer><a href="https://www.youtube.com/@deweypodmonster">YouTube</a> <a href="https://www.instagram.com/deweypodmonster/">Instagram</a> <a href="https://www.facebook.com/deweypodmonster">Facebook</a> <a href="mailto:deweypodmonster@gmail.com">Suggest a movie</a><p>Proud members of the <a href="https://yourunpodcast.com">YouRun Podcast Network</a></p></footer>'
     f = OUT / path / "index.html"
     f.parent.mkdir(parents=True, exist_ok=True)
