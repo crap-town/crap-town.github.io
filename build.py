@@ -60,6 +60,62 @@ buttons = "".join(f"""<button onclick="document.getElementById('L-{c}').scrollIn
 sections = "".join(f'<section id="L-{c}"><h2 style="color:#f4ff3a">{c}</h2><ul class="grid">' + "".join(map(card, es)) + '</ul></section>' for c, es in groups.items())
 css = "<style>.az{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}.az button{font:700 1.1rem monospace;min-width:2.4rem;padding:.3rem;background:#f4ff3a;border:2px solid #12001f;cursor:pointer}section:not(:has(li:not([hidden]))){display:none}</style>"
 page("episodes", "All episodes", css + '<h1>All episodes</h1><input type="search" placeholder="Search by movie" aria-label="Search episodes"><div class="az">' + buttons + '</div>' + sections)
+# theme months
+from datetime import datetime
+MONTHS = """Christmas 2026|2026-12
+Blockbuster Month|2026-11
+Horrorween 2026|2026-10
+April in the 3|2026-04
+Crummy Movie March 2026|2026-03
+Charly Bronson Month|2026-02
+Christmas 2025|2025-12
+Horrorween 2025|2025-10
+Wrestler Month 2025|2025-05
+Gary Busey Month|2025-04
+Crummy Movie March 2025|2025-03
+New Years Resolutions 2025|2025-01
+Christmas 2024|2024-12
+Horrorween 2024|2024-10
+Crummy Movie March 2024|2024-03
+New Years Resolutions 2024|2024-01
+Christmas 2023|2023-12
+Ninja November|2023-11
+Horrorween 2023|2023-10
+Crummy Movie March 2023|2023-03
+Christmas 2022|2022-12
+Horrorween 2022|2022-10"""
+
+def when(e):
+    return datetime.strptime(e["date"], "%B %d, %Y")
+
+def name_of(e):
+    return html.unescape(e["title"]).lower()
+
+themes = [
+    ("Friday the 13th", lambda e: when(e).day == 13 and when(e).weekday() == 4),
+    ("Halloween Movies", lambda e: re.match(r"halloween\b[^(]*\((19|20)\d\d\)", name_of(e))),
+    ("Guest Hosts", lambda e: re.search(r"\bwsg\b", name_of(e)) or (re.search(r"\bwith\b", name_of(e)) and re.search(r"\bfrom\b", name_of(e)))),
+]
+for line in MONTHS.splitlines():
+    name, month = line.split("|")
+    themes.append((name, lambda e, m=month: when(e).strftime("%Y-%m") == m))
+
+links = ""
+for name, match in themes:
+    es = [e for e in eps if match(e)]
+    if not es:
+        continue
+    path = "themes/" + slug(name)
+    movies = ", ".join(html.unescape(e["title"]).split(" (")[0] for e in es)
+    intro = html.escape(f"{name} on the Dewey Pod-Monster podcast: {movies}.")
+    page(path, name + " | Dewey Pod-Monster", f'<h1>{name}</h1><p class="notes">{intro}</p><ul class="grid">' + "".join(map(card, es)) + '</ul>')
+    f = OUT / path / "index.html"
+    f.write_text(f.read_text(encoding="utf-8").replace("</title>", f'</title><meta name="description" content="{intro}">'), encoding="utf-8")
+    links += f'<p><a href="/{path}/">{name}</a></p>'
+    for e in es:
+        f = OUT / e["slug"] / "index.html"
+        f.write_text(f.read_text(encoding="utf-8").replace("</main>", f'<p><a href="/{path}/">More from {name}</a></p></main>'), encoding="utf-8")
+page("themes", "Theme months", "<h1>Theme months</h1>" + links)
 # sticky player
 JS = r'''
 const bar = document.createElement("div");
