@@ -48,4 +48,4 @@ main>p a{color:var(--white)}
 header::after,footer::before{background-size:calc(100% / 20) 48px}
 
 /* bigger dots */
-body{background:var(--paper) radial-gradient(var(--pink) 4px,transparent 5px) 0 0/18px 18px}
+body{background:var(--paper) radial-gradient(var(--pink) 3px,transparent 5px) 0 0/18px 18px}
