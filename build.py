@@ -58,6 +58,12 @@ au.controls = true;
 au.style.width = "100%";
 bar.append(label, au);
 document.body.append(bar);
+const speed = document.createElement("select");
+speed.setAttribute("aria-label", "Playback speed");
+speed.style.cssText = "float:right;font:inherit;margin-bottom:.25rem";
+[1, 1.25, 1.5, 2].forEach(n => speed.add(new Option(n + "x", n)));
+speed.onchange = () => au.defaultPlaybackRate = au.playbackRate = Number(speed.value);
+bar.prepend(speed);
 
 document.addEventListener("play", e => {
   if (e.target === au) return;
