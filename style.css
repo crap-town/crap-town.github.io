@@ -41,3 +41,8 @@ main>p a{color:var(--white)}
 .hero img:hover,.grid li:hover img{filter:none;mix-blend-mode:normal}
 .logo{color:var(--white);border:3px solid var(--white);box-shadow:8px 8px 0 var(--ink)}
 .logo:hover{color:var(--ink)}
+
+/* touch-ups */
+.hero img,.grid img{filter:grayscale(1) contrast(1.2) brightness(1.45)}
+.hero img:hover,.grid li:hover img{filter:none}
+header::after,footer::before{background-size:calc(100% / 20) 48px}
