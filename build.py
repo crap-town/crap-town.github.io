@@ -47,6 +47,19 @@ page("about", "About", f'<h1>About the show</h1><p class="notes">{html.escape(ch
 (OUT / "style.css").write_text(pathlib.Path("style.css").read_text())
 (OUT / "CNAME").write_text("crap.town\n")
 print(len(eps), "episodes built")
+# A-Z archive
+def key(e):
+    return re.sub(r"^(the|a|an) ", "", html.unescape(e["title"]).lower())
+
+groups = {}
+for e in sorted(eps, key=key):
+    c = key(e)[0].upper()
+    groups.setdefault(c if c.isalpha() else "#", []).append(e)
+
+buttons = "".join(f"""<button onclick="document.getElementById('L-{c}').scrollIntoView()">{c}</button>""" for c in groups)
+sections = "".join(f'<section id="L-{c}"><h2 style="color:#f4ff3a">{c}</h2><ul class="grid">' + "".join(map(card, es)) + '</ul></section>' for c, es in groups.items())
+css = "<style>.az{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}.az button{font:700 1.1rem monospace;min-width:2.4rem;padding:.3rem;background:#f4ff3a;border:2px solid #12001f;cursor:pointer}section:not(:has(li:not([hidden]))){display:none}</style>"
+page("episodes", "All episodes", css + '<h1>All episodes</h1><input type="search" placeholder="Search by movie" aria-label="Search episodes"><div class="az">' + buttons + '</div>' + sections)
 # sticky player
 JS = r'''
 const bar = document.createElement("div");
