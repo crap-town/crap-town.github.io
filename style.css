@@ -1,5 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:wght@400;700&family=Permanent+Marker&display=swap");
-:root{--paper:#e9e7df;--ink:#111;--white:#fbfaf5;--pink:#ff2e88}
+:root{--paper:#4b1478;--ink:#12001f;--white:#f4ff3a;--pink:#b45cff}
 body{margin:0;color:var(--ink);font:1.05rem/1.6 "Courier Prime",monospace;background:var(--paper) radial-gradient(#0002 1px,transparent 1.4px) 0 0/6px 6px}
 header,main,footer{max-width:62rem;margin:auto;padding:1.25rem}
 a{color:var(--ink);text-decoration-color:var(--pink);text-decoration-thickness:3px}
@@ -29,3 +29,15 @@ h2{display:inline-block;font:2rem "Permanent Marker",cursive;border-bottom:6px s
 input{width:100%;box-sizing:border-box;padding:.7rem;font:inherit;border:3px solid var(--ink);background:var(--white)}
 footer{border-top:4px dashed var(--ink);margin-top:3rem}
 footer a{margin-right:1rem}
+
+/* flyer layer: purple, acid yellow, checkerboard */
+header::after,footer::before{content:"";flex-basis:100%;display:block;height:48px;background:conic-gradient(var(--ink) 25%,var(--white) 0 50%,var(--ink) 0 75%,var(--white) 0) 0 0/48px 48px;border:3px solid var(--ink)}
+footer{border-top:0}
+footer::before{margin-bottom:1.5rem}
+main>h1,main>h2,main>p,footer,footer a{color:var(--white)}
+footer a:hover,main>p a:hover{color:var(--ink)}
+main>p a{color:var(--white)}
+.hero img,.grid img{filter:grayscale(1) contrast(1.5) brightness(1.1);mix-blend-mode:multiply}
+.hero img:hover,.grid li:hover img{filter:none;mix-blend-mode:normal}
+.logo{color:var(--white);border:3px solid var(--white);box-shadow:8px 8px 0 var(--ink)}
+.logo:hover{color:var(--ink)}
