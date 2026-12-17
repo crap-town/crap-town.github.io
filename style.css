@@ -62,3 +62,9 @@ footer a:hover,main>p:not(.notes) a:hover{background:var(--pink);color:var(--ink
 
 /* readable text in yellow boxes */
 main>p.notes{color:var(--ink)}
+
+/* patreon block and listen links */
+.join{background:var(--white);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:1rem 1.5rem;margin:2.5rem 0;transform:rotate(-.7deg)}
+.join a{display:inline-block;background:var(--ink);color:var(--white);padding:.2rem .9rem;font-weight:700;text-decoration:none}
+.join a:hover{background:var(--pink);color:var(--ink)}
+.listen{margin:1.5rem 0}
